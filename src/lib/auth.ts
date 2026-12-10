@@ -1,11 +1,13 @@
 import { SignJWT, jwtVerify } from 'jose'
 import { cookies } from 'next/headers'
 
-// Default password - can be overridden by APP_PASSWORD env var
-// Change this to your desired default password
+// Defaults used only when the env vars are not defined (local development).
+// Real credentials must live in .env.local or in the deployment env vars.
+const DEFAULT_USERNAME = 'alejandro_mesa'
 const DEFAULT_PASSWORD = 'tintaroja2026'
 
 const SECRET_KEY = process.env.AUTH_SECRET || 'dev-secret-change-in-production-min-32-chars-long'
+const USERNAME = process.env.APP_USERNAME || DEFAULT_USERNAME
 const PASSWORD = process.env.APP_PASSWORD || DEFAULT_PASSWORD
 const TOKEN_NAME = 'tintaroja_session'
 
@@ -21,8 +23,9 @@ export interface SessionPayload {
   exp: number
 }
 
-export async function verifyPassword(input: string): Promise<boolean> {
-  return input === PASSWORD
+export async function verifyCredentials(username: string, password: string): Promise<boolean> {
+  if (typeof username !== 'string' || typeof password !== 'string') return false
+  return username.trim() === USERNAME && password === PASSWORD
 }
 
 export async function createSession(rememberMe: boolean): Promise<string> {
@@ -73,8 +76,8 @@ export async function clearSessionCookie() {
 
 export function getAuthConfig() {
   return {
-    password: PASSWORD,
-    defaultPassword: DEFAULT_PASSWORD,
-    hasCustomPassword: PASSWORD !== DEFAULT_PASSWORD,
+    // Never expose credentials from this helper: it is only used to decide
+    // whether the app is running with its own env-provided credentials.
+    hasCustomCredentials: USERNAME !== DEFAULT_USERNAME || PASSWORD !== DEFAULT_PASSWORD,
   }
 }

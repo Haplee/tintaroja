@@ -1,9 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { verifyPassword, createSession, setSessionCookie, getAuthConfig } from '@/lib/auth'
+import { verifyCredentials, createSession, setSessionCookie, getAuthConfig } from '@/lib/auth'
 
 export async function POST(request: NextRequest) {
   try {
-    const { password, rememberMe = true } = await request.json()
+    const { username, password, rememberMe = true } = await request.json()
+
+    if (!username || typeof username !== 'string') {
+      return NextResponse.json(
+        { success: false, error: 'Usuario requerido' },
+        { status: 400 }
+      )
+    }
 
     if (!password || typeof password !== 'string') {
       return NextResponse.json(
@@ -12,11 +19,11 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    const isValid = await verifyPassword(password)
+    const isValid = await verifyCredentials(username, password)
 
     if (!isValid) {
       return NextResponse.json(
-        { success: false, error: 'Contraseña incorrecta' },
+        { success: false, error: 'Usuario o contraseña incorrectos' },
         { status: 401 }
       )
     }
@@ -29,7 +36,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({
       success: true,
       message: 'Sesión iniciada correctamente',
-      firstLogin: !config.hasCustomPassword,
+      firstLogin: !config.hasCustomCredentials,
       rememberMe,
     })
   } catch (error) {

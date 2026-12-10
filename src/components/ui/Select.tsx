@@ -15,7 +15,7 @@ interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
 }
 
 export const Select = forwardRef<HTMLSelectElement, SelectProps>(
-  ({ className, options, placeholder, multiple, children, ...props }, ref) => {
+  ({ className, options, placeholder, multiple, children, value, defaultValue, ...props }, ref) => {
     return (
       <select
         ref={ref}
@@ -24,10 +24,12 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
           className
         )}
         multiple={multiple}
+        value={value}
+        defaultValue={defaultValue}
         {...props}
       >
         {placeholder && (
-          <option value="" disabled selected hidden>
+          <option value="" disabled hidden>
             {placeholder}
           </option>
         )}

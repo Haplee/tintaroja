@@ -3,7 +3,7 @@
 import { ReactNode, useState, useEffect } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { Home, FileText, Play, Settings, Menu, X, Sun, Moon, Monitor, BookOpen, Zap } from 'lucide-react'
+import { Home, FileText, Play, Settings, Menu, X, Sun, Moon, Monitor, BookOpen } from 'lucide-react'
 import { motion, AnimatePresence } from 'motion/react'
 import { clsx } from 'clsx'
 import { LogoutButton } from '@/components/ui/LogoutButton'
@@ -82,9 +82,12 @@ export function MainLayout({ children }: { children: ReactNode }) {
             {/* Logo & Desktop Nav */}
             <div className="flex items-center gap-8">
               <Link href="/" className="flex items-center gap-2" aria-label="TintaRoja - Inicio">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-light-primary dark:bg-dark-primary">
-                  <Zap className="w-5 h-5 text-white" />
-                </div>
+                <img
+                  src="/icons/sevilla-crest.svg"
+                  alt="Sevilla FC"
+                  className="h-9 w-9"
+                  aria-hidden="true"
+                />
                 <span className="font-display font-bold text-xl text-light-text dark:text-dark-text hidden sm:block">
                   TintaRoja
                 </span>

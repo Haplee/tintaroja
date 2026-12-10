@@ -138,6 +138,93 @@ function FileItem({
   retryFile: (id: string) => void
   formatFileSize: (bytes: number) => string
 }) {
+  const getStatusContent = () => {
+    switch (fileState.status) {
+      case 'completed':
+        return (
+          <>
+            <div className="flex items-center gap-2 text-sm text-light-success dark:text-dark-success">
+              <CheckCircle className="w-4 h-4" />
+              <span className="font-mono">
+                {fileState.result?.questions.length ?? 0} preg.
+                {fileState.result?.caseStudies.length && (
+                  <> · {fileState.result!.caseStudies.length} casos</>
+                )}
+                {fileState.result?.duplicates && (
+                  <> · {fileState.result.duplicates} dup.</>
+                )}
+                {fileState.result?.pendingReview && (
+                  <> · <span className="text-light-accent dark:text-dark-accent">{fileState.result.pendingReview} pend.</span></>
+                )}
+              </span>
+            </div>
+            <Button variant="ghost" size="sm" onClick={() => removeFile(fileState.id)}>
+              <X className="w-4 h-4" />
+            </Button>
+          </>
+        )
+      case 'duplicate':
+        return (
+          <>
+            <div className="flex items-center gap-2 text-sm text-light-accent dark:text-dark-accent max-w-xs">
+              <AlertCircle className="w-4 h-4" />
+              <span className="truncate">{fileState.error}</span>
+            </div>
+            <Button variant="ghost" size="sm" onClick={() => removeFile(fileState.id)}>
+              <X className="w-4 h-4" />
+            </Button>
+          </>
+        )
+      case 'error':
+        return (
+          <>
+            <div className="flex items-center gap-2 text-sm text-light-error dark:text-dark-error max-w-xs">
+              <AlertCircle className="w-4 h-4" />
+              <span className="truncate">{fileState.error}</span>
+            </div>
+            <Button variant="ghost" size="sm" onClick={() => retryFile(fileState.id)}>
+              <RefreshCw className="w-4 h-4" />
+            </Button>
+            <Button variant="ghost" size="sm" onClick={() => removeFile(fileState.id)}>
+              <X className="w-4 h-4" />
+            </Button>
+          </>
+        )
+      case 'pending':
+        return (
+          <>
+            <span className="text-xs text-light-text-secondary dark:text-dark-text-secondary px-2 py-1 bg-light-surface-border/50 dark:bg-dark-surface-border/50 rounded">
+              Pendiente
+            </span>
+            <Button variant="ghost" size="sm" onClick={() => removeFile(fileState.id)}>
+              <X className="w-4 h-4" />
+            </Button>
+          </>
+        )
+      case 'processing':
+        return (
+          <>
+            <span className="text-xs text-light-primary dark:text-dark-primary px-2 py-1 bg-light-primary/10 dark:bg-dark-primary/10 rounded">
+              Procesando {fileState.progress}%
+            </span>
+          </>
+        )
+      case 'skipped':
+        return (
+          <>
+            <span className="text-xs text-light-text-secondary dark:text-dark-text-secondary px-2 py-1 bg-light-surface-border/50 dark:bg-dark-surface-border/50 rounded">
+              Omitido
+            </span>
+            <Button variant="ghost" size="sm" onClick={() => removeFile(fileState.id)}>
+              <X className="w-4 h-4" />
+            </Button>
+          </>
+        )
+      default:
+        return null
+    }
+  }
+
   return (
     <motion.div
       key={fileState.id}
@@ -145,9 +232,10 @@ function FileItem({
       animate={{ opacity: 1, x: 0 }}
       exit={{ opacity: 0, x: 20 }}
       className={clsx(
-        'card p-4 flex flex-col sm:flex-row sm:items-center gap-4',
+        'card p-4 flex flex-col sm:flex-row sm:items-center gap-4 min-h-[112px]',
         fileState.status === 'error' && 'border-light-error/30 dark:border-dark-error/30',
-        fileState.status === 'duplicate' && 'border-light-accent/30 dark:border-dark-accent/30 opacity-70'
+        fileState.status === 'duplicate' && 'border-light-accent/30 dark:border-dark-accent/30 opacity-70',
+        fileState.status === 'skipped' && 'opacity-60'
       )}
     >
       <div className={clsx('flex items-center gap-3 min-w-0 flex-1', fileState.status === 'processing' && 'animate-pulse')}>
@@ -184,63 +272,7 @@ function FileItem({
       </div>
 
       <div className="flex flex-wrap items-center gap-2 sm:flex-shrink-0">
-        {fileState.status === 'completed' && (
-          <>
-            <div className="flex items-center gap-2 text-sm text-light-success dark:text-dark-success">
-              <CheckCircle className="w-4 h-4" />
-              <span>
-                {fileState.result?.questions.length || 0} preg.
-                {fileState.result?.caseStudies.length && (
-                  <> · {fileState.result!.caseStudies.length} casos</>
-                )}
-                {fileState.result?.duplicates && (
-                  <> · {fileState.result.duplicates} dup.</>
-                )}
-                {fileState.result?.pendingReview && (
-                  <> · <span className="text-light-accent dark:text-dark-accent">{fileState.result.pendingReview} pend.</span></>
-                )}
-              </span>
-            </div>
-            <Button variant="ghost" size="sm" onClick={() => removeFile(fileState.id)}>
-              <X className="w-4 h-4" />
-            </Button>
-          </>
-        )}
-        {fileState.status === 'duplicate' && (
-          <>
-            <div className="flex items-center gap-2 text-sm text-light-accent dark:text-dark-accent max-w-xs">
-              <AlertCircle className="w-4 h-4" />
-              <span className="truncate">{fileState.error}</span>
-            </div>
-            <Button variant="ghost" size="sm" onClick={() => removeFile(fileState.id)}>
-              <X className="w-4 h-4" />
-            </Button>
-          </>
-        )}
-        {fileState.status === 'error' && (
-          <>
-            <div className="flex items-center gap-2 text-sm text-light-error dark:text-dark-error max-w-xs">
-              <AlertCircle className="w-4 h-4" />
-              <span className="truncate">{fileState.error}</span>
-            </div>
-            <Button variant="ghost" size="sm" onClick={() => retryFile(fileState.id)}>
-              <RefreshCw className="w-4 h-4" />
-            </Button>
-            <Button variant="ghost" size="sm" onClick={() => removeFile(fileState.id)}>
-              <X className="w-4 h-4" />
-            </Button>
-          </>
-        )}
-        {fileState.status === 'pending' && (
-          <>
-            <span className="text-xs text-light-text-secondary dark:text-dark-text-secondary px-2 py-1 bg-light-surface-border/50 dark:bg-dark-surface-border/50 rounded">
-              Pendiente
-            </span>
-            <Button variant="ghost" size="sm" onClick={() => removeFile(fileState.id)}>
-              <X className="w-4 h-4" />
-            </Button>
-          </>
-        )}
+        {getStatusContent()}
       </div>
     </motion.div>
   )
@@ -374,7 +406,7 @@ function HistoryTab({
                   key={source.id}
                   initial={{ opacity: 0, x: -20 }}
                   animate={{ opacity: 1, x: 0 }}
-                  className="card p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
+                  className="card p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 min-h-[100px]"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <div className={clsx('w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0', FILE_TYPE_COLORS[source.type])}>
@@ -413,54 +445,7 @@ function HistoryTab({
   )
 }
 
-function SourceItem({ 
-  source, 
-  blocks, 
-  onDelete 
-}: { 
-  source: PDFSource
-  blocks: Block[]
-  onDelete: () => void
-}) {
-  const SourceIcon = FILE_TYPE_ICONS[source.type]
-  return (
-    <motion.div
-      key={source.id}
-      initial={{ opacity: 0, x: -20 }}
-      animate={{ opacity: 1, x: 0 }}
-      className="card p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
-    >
-      <div className="flex items-center gap-3 min-w-0">
-        <div className={clsx('w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0', FILE_TYPE_COLORS[source.type])}>
-          <SourceIcon className="w-5 h-5" />
-        </div>
-        <div className="min-w-0">
-          <p className="font-medium text-light-text dark:text-dark-text truncate">{source.name}</p>
-          <div className="flex flex-wrap gap-2 mt-1 text-xs text-light-text-secondary dark:text-dark-text-secondary">
-            <span className={clsx('badge', FILE_TYPE_COLORS[source.type])}>
-              {FILE_TYPE_LABELS[source.type]}
-            </span>
-            <span className="badge badge-info">{source.totalQuestions} preguntas</span>
-            {source.totalCaseStudies > 0 && (
-              <span className="badge badge-info">{source.totalCaseStudies} casos</span>
-            )}
-            {source.blockId && (
-              <span className="badge badge-info">
-                {blocks.find(b => b.id === source.blockId)?.name}
-              </span>
-            )}
-            <span className="badge badge-info">
-              {new Date(source.importedAt).toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
-            </span>
-          </div>
-        </div>
-        <Button variant="ghost" size="sm" onClick={onDelete}>
-          <Trash2 className="w-4 h-4" />
-        </Button>
-        </div>
-      </motion.div>
-    )
-  }
+
 
 function BlockModal({ 
   show, 

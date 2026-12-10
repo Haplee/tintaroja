@@ -7,10 +7,10 @@ export async function GET() {
 
   if (!session?.authenticated) {
     return NextResponse.json(
-      { authenticated: false, firstLogin: !config.hasCustomPassword },
+      { authenticated: false, firstLogin: !config.hasCustomCredentials },
       { status: 401 }
     )
   }
 
-  return NextResponse.json({ authenticated: true, firstLogin: !config.hasCustomPassword })
+  return NextResponse.json({ authenticated: true, firstLogin: !config.hasCustomCredentials })
 }

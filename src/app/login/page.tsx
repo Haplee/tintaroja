@@ -11,6 +11,7 @@ function LoginForm() {
   const searchParams = useSearchParams()
   const redirect = searchParams.get('redirect') || '/'
 
+  const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [rememberMe, setRememberMe] = useState(true)
@@ -27,7 +28,7 @@ function LoginForm() {
       const res = await fetch('/api/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ password, rememberMe }),
+        body: JSON.stringify({ username, password, rememberMe }),
       })
 
       const data = await res.json()
@@ -101,8 +102,9 @@ function LoginForm() {
             <AlertCircle className="w-5 h-5 text-light-accent dark:text-dark-accent mt-0.5 flex-shrink-0" />
             <div className="text-sm text-light-text-secondary dark:text-dark-text-secondary">
               <strong className="text-light-text dark:text-dark-text">Primera vez:</strong>{' '}
-              Estás usando la contraseña por defecto (<code className="px-1.5 py-0.5 bg-light-surface dark:bg-dark-surface rounded text-xs font-mono">tintaroja2026</code>).{' '}
-              Configura <code className="px-1.5 py-0.5 bg-light-surface dark:bg-dark-surface rounded text-xs font-mono">APP_PASSWORD</code> y{' '}
+              Estás usando las credenciales por defecto.{' '}
+              Configura <code className="px-1.5 py-0.5 bg-light-surface dark:bg-dark-surface rounded text-xs font-mono">APP_USERNAME</code>,{' '}
+              <code className="px-1.5 py-0.5 bg-light-surface dark:bg-dark-surface rounded text-xs font-mono">APP_PASSWORD</code> y{' '}
               <code className="px-1.5 py-0.5 bg-light-surface dark:bg-dark-surface rounded text-xs font-mono">AUTH_SECRET</code> en tus variables de entorno.
             </div>
           </motion.div>
@@ -118,6 +120,26 @@ function LoginForm() {
         >
           <div className="space-y-5">
             <div>
+              <label htmlFor="username" className="block text-sm font-medium text-light-text dark:text-dark-text mb-2">
+                Usuario
+              </label>
+              <input
+                id="username"
+                type="text"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                disabled={loading}
+                className="w-full px-4 py-3 bg-light-background dark:bg-dark-background border border-light-surface-border dark:border-dark-surface-border rounded-xl text-light-text dark:text-dark-text placeholder-light-text-secondary dark:placeholder-dark-text-secondary focus:outline-none focus:ring-2 focus:ring-light-primary dark:focus:ring-dark-primary focus:border-transparent transition-all disabled:opacity-50"
+                placeholder="Introduce tu usuario"
+                autoComplete="username"
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
+                autoFocus
+              />
+            </div>
+
+            <div>
               <label htmlFor="password" className="block text-sm font-medium text-light-text dark:text-dark-text mb-2">
                 Contraseña
               </label>
@@ -132,7 +154,6 @@ function LoginForm() {
                   className="w-full px-4 py-3 pr-12 bg-light-background dark:bg-dark-background border border-light-surface-border dark:border-dark-surface-border rounded-xl text-light-text dark:text-dark-text placeholder-light-text-secondary dark:placeholder-dark-text-secondary focus:outline-none focus:ring-2 focus:ring-light-primary dark:focus:ring-dark-primary focus:border-transparent transition-all disabled:opacity-50"
                   placeholder="Introduce tu contraseña"
                   autoComplete="current-password"
-                  autoFocus
                 />
                 <button
                   type="button"
@@ -182,7 +203,7 @@ function LoginForm() {
 
             <button
               type="submit"
-              disabled={loading || !password}
+              disabled={loading || !username || !password}
               className="w-full py-3 px-4 bg-light-primary dark:bg-dark-primary hover:bg-light-primary-hover dark:hover:bg-dark-primary-hover text-white font-semibold rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
             >
               {loading ? (

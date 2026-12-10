@@ -1,7 +1,12 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
-  webpack: (config, { isServer }) => {
+  webpack: (config, { dev, isServer }) => {
+    // Disable webpack cache in development to avoid Windows ENOENT issues
+    if (dev) {
+      config.cache = false
+    }
+
     // Handle pdfjs-dist worker
     if (!isServer) {
       config.resolve.fallback = {

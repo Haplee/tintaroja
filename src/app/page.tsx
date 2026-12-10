@@ -2,13 +2,18 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { Play, FileText, BookOpen, TrendingUp, Target, Clock, Zap, Shield, ArrowRight, RotateCcw, BarChart2 } from 'lucide-react'
+import { Play, FileText, BookOpen, TrendingUp, Target, Clock, Shield, ArrowRight, RotateCcw, BarChart2 } from 'lucide-react'
 import { motion } from 'motion/react'
 import { MainLayout } from '@/components/layout/MainLayout'
 import { Button } from '@/components/ui/Button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card'
 import { useQuestions, useTestResults, usePDFSources, useStats, useBlocks, useRecentTestResults } from '@/hooks/useData'
 import { clsx } from 'clsx'
+
+// Sevilla FC crest icon component
+function CrestIcon({ className = 'w-5 h-5' }: { className?: string }) {
+  return <img src="/icons/sevilla-crest.svg" alt="Sevilla FC" className={className} aria-hidden="true" />
+}
 
 // Simple chart component using inline SVG
 function StatsChart({ data }: { data: number[] }) {
@@ -97,19 +102,21 @@ function ActionButton({ icon: Icon, title, description, count, onClick, colorCla
 }) {
   return (
     <Link href="#" onClick={(e) => { e.preventDefault(); onClick(); }}>
-      <Button variant={variant} className="w-full justify-start gap-3">
-        <Icon className={clsx('w-5 h-5', colorClass)} />
-        <div className="text-left">
-          <div className="font-medium">{title}</div>
-          <div className="text-xs text-light-text-secondary dark:text-dark-text-secondary flex items-center gap-1">
-            {description}
-            {count !== undefined && (
-              <span className={clsx('badge', iconBgClass)}>
-                {count}
-              </span>
-            )}
+      <Button variant={variant} className="w-full justify-between gap-3 px-4 py-3">
+        <div className="flex items-center gap-3 min-w-0 flex-1">
+          <span className={clsx('inline-flex items-center justify-center w-9 h-9 rounded-xl flex-shrink-0', iconBgClass)}>
+            <Icon className={clsx('w-5 h-5', colorClass)} />
+          </span>
+          <div className="text-left min-w-0">
+            <div className="font-medium text-light-text dark:text-dark-text truncate">{title}</div>
+            <div className="text-xs text-light-text-secondary dark:text-dark-text-secondary truncate">{description}</div>
           </div>
         </div>
+        {count !== undefined && (
+          <span className={clsx('badge flex-shrink-0 ml-2', iconBgClass)}>
+            {count}
+          </span>
+        )}
       </Button>
     </Link>
   )
@@ -166,24 +173,24 @@ export default function HomePage() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
         >
-          <div className="relative z-10 max-w-3xl">
+          <div className="relative z-10 max-w-4xl">
             <div className="flex items-center gap-2 mb-4">
               <Shield className="w-5 h-5 text-light-primary dark:text-dark-primary" />
               <span className="text-sm font-semibold text-light-primary dark:text-dark-primary uppercase tracking-wide">
                 Bienvenido a TintaRoja
               </span>
             </div>
-            <h1 className="text-3xl sm:text-4xl font-display font-bold text-light-text dark:text-dark-text mb-4">
+            <h1 className="text-3xl sm:text-4xl font-display font-bold text-light-text dark:text-dark-text mb-4 leading-tight">
               Tu banco de preguntas para <span className="text-light-primary dark:text-dark-primary">oposiciones</span>
             </h1>
-            <p className="text-light-text-secondary dark:text-dark-text-secondary text-lg mb-6 max-w-xl">
+            <p className="text-light-text-secondary dark:text-dark-text-secondary text-lg mb-6 max-w-2xl">
               Importa PDFs de tu academia, practica tests tipo test con corrección inmediata y rastrea tu evolución.
               Todo en local, sin base de datos externa.
             </p>
             <div className="flex flex-wrap gap-3">
               <Link href="/test?quick=true">
                 <Button size="lg" className="gap-2">
-                  <Zap className="w-5 h-5" />
+                  <CrestIcon className="w-5 h-5" />
                   Test Rápido (20)
                 </Button>
               </Link>
@@ -267,67 +274,69 @@ export default function HomePage() {
           <motion.article className="space-y-4">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Zap className="w-5 h-5 text-light-accent dark:text-dark-accent" />
+                <CrestIcon className="w-5 h-5 text-light-accent dark:text-dark-accent" />
                 Acciones rápidas
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-3 pt-0">
-              <ActionButton
-                icon={FileText}
-                title="Importar PDFs"
-                description="Añadir nuevos exámenes"
-                count={sources.length}
-                onClick={() => {}}
-                colorClass="text-light-primary dark:text-dark-primary"
-                iconBgClass="bg-light-primary/10 dark:bg-dark-primary/10 text-light-primary dark:text-dark-primary"
-                variant="outline"
-              />
-              <Link href="/test?quick=true">
+              <div className="grid sm:grid-cols-2 gap-3">
                 <ActionButton
-                  icon={Zap}
-                  title="Test Rápido (20)"
-                  description="Mezcla aleatoria general"
+                  icon={FileText}
+                  title="Importar PDFs"
+                  description="Añadir nuevos exámenes"
+                  count={sources.length}
                   onClick={() => {}}
-                  colorClass="text-light-success dark:text-dark-success"
-                  iconBgClass="bg-light-success-bg dark:bg-dark-success-bg text-light-success dark:text-dark-success"
+                  colorClass="text-light-primary dark:text-dark-primary"
+                  iconBgClass="bg-light-primary/10 dark:bg-dark-primary/10 text-light-primary dark:text-dark-primary"
                   variant="outline"
                 />
-              </Link>
-              <Link href="/test?onlyWrong=true">
-                <ActionButton
-                  icon={RotateCcw}
-                  title="Repetir falladas"
-                  description="Solo preguntas erradas"
-                  count={stats.testsCompleted > 0 ? 'Disponible' : '—'}
-                  onClick={() => {}}
-                  colorClass="text-light-error dark:text-dark-error"
-                  iconBgClass="bg-light-error-bg dark:bg-dark-error-bg text-light-error dark:text-dark-error"
-                  variant="outline"
-                />
-              </Link>
-              <Link href="/banco">
-                <ActionButton
-                  icon={BookOpen}
-                  title="Banco de Preguntas"
-                  description="Buscar, filtrar, editar"
-                  count={stats.totalQuestions}
-                  onClick={() => {}}
-                  colorClass="text-light-accent dark:text-dark-accent"
-                  iconBgClass="bg-light-accent/10 dark:bg-dark-accent/10 text-light-accent dark:text-dark-accent"
-                  variant="outline"
-                />
-              </Link>
-              <Link href="/ajustes">
-                <ActionButton
-                  icon={Shield}
-                  title="Ajustes y Backup"
-                  description="Tema, bloques, exportar/importar"
-                  onClick={() => {}}
-                  colorClass="text-light-text-secondary dark:text-dark-text-secondary"
-                  iconBgClass="bg-light-surface-border/50 dark:bg-dark-surface-border/50 text-light-text-secondary dark:text-dark-text-secondary"
-                  variant="ghost"
-                />
-              </Link>
+                <Link href="/test?quick=true">
+                  <ActionButton
+                    icon={CrestIcon}
+                    title="Test Rápido (20)"
+                    description="Mezcla aleatoria general"
+                    onClick={() => {}}
+                    colorClass="text-light-success dark:text-dark-success"
+                    iconBgClass="bg-light-success-bg dark:bg-dark-success-bg text-light-success dark:text-dark-success"
+                    variant="outline"
+                  />
+                </Link>
+                <Link href="/test?onlyWrong=true">
+                  <ActionButton
+                    icon={RotateCcw}
+                    title="Repetir falladas"
+                    description="Solo preguntas erradas"
+                    count={stats.testsCompleted > 0 ? 'Disponible' : '—'}
+                    onClick={() => {}}
+                    colorClass="text-light-error dark:text-dark-error"
+                    iconBgClass="bg-light-error-bg dark:bg-dark-error-bg text-light-error dark:text-dark-error"
+                    variant="outline"
+                  />
+                </Link>
+                <Link href="/banco">
+                  <ActionButton
+                    icon={BookOpen}
+                    title="Banco de Preguntas"
+                    description="Buscar, filtrar, editar"
+                    count={stats.totalQuestions}
+                    onClick={() => {}}
+                    colorClass="text-light-accent dark:text-dark-accent"
+                    iconBgClass="bg-light-accent/10 dark:bg-dark-accent/10 text-light-accent dark:text-dark-accent"
+                    variant="outline"
+                  />
+                </Link>
+                <Link href="/ajustes" className="sm:col-span-2">
+                  <ActionButton
+                    icon={Shield}
+                    title="Ajustes y Backup"
+                    description="Tema, bloques, exportar/importar"
+                    onClick={() => {}}
+                    colorClass="text-light-text-secondary dark:text-dark-text-secondary"
+                    iconBgClass="bg-light-surface-border/50 dark:bg-dark-surface-border/50 text-light-text-secondary dark:text-dark-text-secondary"
+                    variant="ghost"
+                  />
+                </Link>
+              </div>
             </CardContent>
           </motion.article>
         </motion.section>
@@ -429,7 +438,7 @@ export default function HomePage() {
               </Link>
               <Link href="/test?quick=true">
                 <Button className="gap-2">
-                  <Zap className="w-4 h-4" />
+                  <CrestIcon className="w-4 h-4" />
                   Test Rápido (20)
                 </Button>
               </Link>

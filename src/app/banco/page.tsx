@@ -3,7 +3,7 @@
 import { Suspense, useState, useCallback, useMemo, useEffect } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { 
-  Search, Filter, X, Edit, Trash2, Flag, BookOpen, Zap,
+  Search, Filter, X, Edit, Trash2, Flag, BookOpen,
   ChevronDown, ChevronUp, MoreHorizontal, Check, Eye,
   CheckCheck, Minus, Plus, Copy, Download
 } from 'lucide-react'
@@ -17,6 +17,11 @@ import { Select } from '@/components/ui/Select'
 import { useQuestions, useBlocks, useWrongQuestions, usePendingReview } from '@/hooks/useData'
 import { updateQuestion, deleteQuestion, getQuestionsByType } from '@/lib/db'
 import type { Question, Block } from '@/types'
+
+// Sevilla FC crest icon component
+function CrestIcon({ className = 'w-5 h-5' }: { className?: string }) {
+  return <img src="/icons/sevilla-crest.svg" alt="Sevilla FC" className={className} aria-hidden="true" />
+}
 
 const TYPE_LABELS = {
   normal: 'Test Normal',
@@ -349,7 +354,7 @@ function FilterToolbar({
           onClick={() => setFilterMode('all')}
           className="gap-2"
         >
-          <Zap className="w-3.5 h-3.5" />
+          <CrestIcon className="w-3.5 h-3.5" />
           Todas ({allQuestions.length})
         </Button>
         <Button
